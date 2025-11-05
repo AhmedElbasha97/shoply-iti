@@ -1,0 +1,120 @@
+name: shoply
+description: "A new Flutter project."
+# The following line prevents the package from being accidentally published to
+# pub.dev using `flutter pub publish`. This is preferred for private packages.
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+# The following defines the version and build number for your application.
+# A version number is three numbers separated by dots, like 1.2.43
+# followed by an optional build number separated by a +.
+# Both the version and the builder number may be overridden in flutter
+# build by specifying --build-name and --build-number, respectively.
+# In Android, build-name is used as versionName while build-number used as versionCode.
+# Read more about Android versioning at https://developer.android.com/studio/publish/versioning
+# In iOS, build-name is used as CFBundleShortVersionString while build-number is used as CFBundleVersion.
+# Read more about iOS versioning at
+# https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
+# In Windows, build-name is used as the major, minor, and patch parts
+# of the product and file versions while build-number is used as the build suffix.
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.1
+
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.2
+  dio: ^5.2.1
+  device_preview: ^1.3.1
+  flutter_bloc: ^8.1.3
+  equatable: ^2.0.5
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  shared_preferences: ^2.1.1
+  cached_network_image: ^3.2.3
+  firebase_core: ^4.2.0
+  firebase_messaging: ^16.0.3
+  flutter_local_notifications: ^19.5.0
+  connectivity_plus: ^4.0.1
+  path_provider: ^2.0.15
+  flutter_screenutil: ^5.9.0
+  pretty_dio_logger: ^1.3.1
+  introduction_screen: ^4.0.0
+  circle_nav_bar: ^2.2.0
+  flutter_svg: ^2.2.1
+  firebase_auth: ^6.1.1
+  cloud_firestore: ^6.0.3
+  firebase_database: ^12.0.3
+  star_rating: ^0.11.0
+  flutter_animate: ^4.2.0
+  flutter_rating_bar: ^4.0.1
+  easy_localization: ^3.0.8
+  data_connection_checker_nulls: ^0.0.2
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.1
+  build_runner: ^2.4.6
+  hive_generator: ^2.0.0
+
+
+
+
+flutter:
+
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/svg/
+    - assets/lang/
+    - assets/fonts/elmessiri/
+    - assets/fonts/notosans/
+
+  fonts:
+    - family: ElMessiri
+      fonts:
+        - asset: assets/fonts/elmessiri/ElMessiri-Regular.ttf
+        - asset: assets/fonts/elmessiri/ElMessiri-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/elmessiri/ElMessiri-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/elmessiri/ElMessiri-Bold.ttf
+          weight: 700
+
+    - family: NotoSans
+      fonts:
+        - asset: assets/fonts/notosans/NotoSans-Thin.ttf
+          weight: 100
+        - asset: assets/fonts/notosans/NotoSans-ExtraLight.ttf
+          weight: 200
+        - asset: assets/fonts/notosans/NotoSans-Light.ttf
+          weight: 300
+        - asset: assets/fonts/notosans/NotoSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/notosans/NotoSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/notosans/NotoSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/notosans/NotoSans-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/notosans/NotoSans-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/notosans/NotoSans-Black.ttf
+          weight: 900
+        - asset: assets/fonts/notosans/NotoSans-Italic.ttf
+          style: italic
+        - asset: assets/fonts/notosans/NotoSans-LightItalic.ttf
+          weight: 300
+          style: italic
+        - asset: assets/fonts/notosans/NotoSans-MediumItalic.ttf
+          weight: 500
+          style: italic
+        - asset: assets/fonts/notosans/NotoSans-BoldItalic.ttf
+          weight: 700
+          style: italic
+        - asset: assets/fonts/notosans/NotoSans-BlackItalic.ttf
+          weight: 900
+          style: italic
