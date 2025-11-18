@@ -8,8 +8,11 @@ import 'core/presentation/cubit/localization_cubit.dart';
 import 'core/data/datasources/storage_local_data_source.dart';
 import 'core/config/app_theme.dart';
 import 'core/presentation/cubit/theme_cubit.dart';
+import 'features/auth/presentation/cubit/auth_cubit.dart';
+import 'features/cart/data/cart_repository.dart';
 import 'features/cart/data/models/cart_item.dart';
 import 'features/cart/presentation/cubit/cart_cubit.dart';
+import 'features/favorite/data/favorite_repository.dart';
 import 'features/favorite/data/models/favorite_item.dart';
 import 'features/favorite/presentaition/cubit/favorite_cubit.dart';
 import 'features/home/data/datasources/product_remote_data_source.dart';
@@ -26,26 +29,28 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    final favBox = Hive.box<FavoriteItem>('favorites');
     final api = ApiService();
-
+    final FavoriteRepository favRepo = FavoriteRepository();
+    final CartRepository cartRepo = CartRepository();
     final remote = ProductRemoteDataSource(api);
 
     final productRepo = ProductRepository(remote,);
-    final cartBox = Hive.box<CartItem>('cart');
+
     return ScreenUtilInit(
       designSize: const Size(390, 844),
       minTextAdapt: true,
       builder: (context, child) {
         return MultiBlocProvider(
           providers: [
+            BlocProvider(create: (_) => AuthCubit()),
+
             BlocProvider(create: (_) => LocalizationCubit(storage)..loadLocale()),
             BlocProvider(create: (_) => ThemeCubit(storage)..loadTheme()), // ✅ Added
             BlocProvider(create: (_) =>
             ProductCubit(productRepo)
               ..fetchProducts()),
-            BlocProvider(create: (_) => CartCubit(cartBox)),
-            BlocProvider(create: (_) => FavoritesCubit(favBox)),
+            BlocProvider(create: (_) => CartCubit(cartRepo)),
+            BlocProvider(create: (_) => FavoriteCubit(favRepo)),
 
           ],
           child:BlocBuilder<ThemeCubit, ThemeMode>(

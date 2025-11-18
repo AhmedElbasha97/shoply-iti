@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../../../../core/data/datasources/api_service.dart';
+import '../../../cart/data/cart_repository.dart';
+import '../../../favorite/data/favorite_repository.dart';
 import '../../../favorite/data/models/favorite_item.dart';
 import '../../../favorite/presentaition/cubit/favorite_cubit.dart';
 import '../../data/datasources/product_remote_data_source.dart';
@@ -21,8 +23,9 @@ class ProductsPageWrapper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    final favBox = Hive.box<FavoriteItem>('favorites');
-    final cartBox = Hive.box<CartItem>('cart');
+    final FavoriteRepository favRepo = FavoriteRepository();
+    final CartRepository cartRepo = CartRepository();
+
     final api = ApiService();
     final remote = ProductRemoteDataSource(api);
     final repo = ProductRepository(remote);
@@ -31,8 +34,8 @@ class ProductsPageWrapper extends StatelessWidget {
       providers: [
         BlocProvider(create: (_) => ProductCubit(repo)..fetchProducts()),
         BlocProvider(create: (_) => CategoryCubit(repo)..fetchCategories()),
-        BlocProvider(create: (_) => CartCubit(cartBox)),
-        BlocProvider(create: (_) => FavoritesCubit(favBox)),
+        BlocProvider(create: (_) => CartCubit(cartRepo)),
+        BlocProvider(create: (_) => FavoriteCubit(favRepo)),
       ],
       child: const SafeArea(child: ProductsPage()),
     );

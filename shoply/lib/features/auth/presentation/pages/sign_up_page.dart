@@ -1,96 +1,136 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../core/services/auth_service.dart';
-import '../../../../core/utils/validation.dart';
-import '../../../../widgets/custom_text.dart';
-
-import '../../../home/presentation/pages/product_page_warpper.dart';
-import '../../../home/presentation/pages/products_page.dart';
-import '../cubit/auth_state.dart';
 import '../cubit/auth_cubit.dart';
+import '../cubit/auth_state.dart';
 
-
-class SignUpScreen extends StatefulWidget {
-  const SignUpScreen({super.key});
+class SignUpPage extends StatefulWidget {
+  const SignUpPage({super.key});
 
   @override
-  State<SignUpScreen> createState() => _SignUpScreenState();
+  State<SignUpPage> createState() => _SignUpPageState();
 }
 
-class _SignUpScreenState extends State<SignUpScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final nameController = TextEditingController();
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
+class _SignUpPageState extends State<SignUpPage> {
+  final TextEditingController emailCtrl = TextEditingController();
+  final TextEditingController passCtrl = TextEditingController();
+  final TextEditingController confirmCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    emailCtrl.dispose();
+    passCtrl.dispose();
+    confirmCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => AuthCubit(AuthService()),
-      child: BlocConsumer<AuthCubit, AuthState>(
-        listener: (context, state) {
-          if (state is AuthFailure) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.error)));
-          }
-          if (state is AuthSuccess) {
-            Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const ProductsPageWrapper()));
-          }
-        },
-        builder: (context, state) {
-          final isLoading = state is AuthLoading;
-          return Scaffold(
-            appBar: AppBar(title: const CustomText('Sign Up')),
-            body: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 40.h),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  children: [
-                    TextFormField(
-                      controller: nameController,
-                      decoration: const InputDecoration(labelText: 'Full Name'),
-                      validator: Validation.validateName,
-                    ),
-                    SizedBox(height: 20.h),
-                    TextFormField(
-                      controller: emailController,
-                      decoration: const InputDecoration(labelText: 'Email'),
-                      validator: Validation.validateEmail,
-                    ),
-                    SizedBox(height: 20.h),
-                    TextFormField(
-                      controller: passwordController,
-                      decoration: const InputDecoration(labelText: 'Password'),
-                      obscureText: true,
-                      validator: Validation.validatePassword,
-                    ),
-                    SizedBox(height: 40.h),
-                    isLoading
-                        ? const CircularProgressIndicator()
-                        : ElevatedButton(
-                      onPressed: () {
-                        if (_formKey.currentState!.validate()) {
-                          context.read<AuthCubit>().signUp(
-                            name: nameController.text.trim(),
-                            email: emailController.text.trim(),
-                            password: passwordController.text.trim(),
-                          );
-                        }
-                      },
-                      child: const CustomText('Sign Up'),
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: Size(300.w, 50.h),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+    return BlocConsumer<AuthCubit, AuthState>(
+      listener: (context, state) {
+        if (state is AuthError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(state.message)),
           );
-        },
-      ),
+        }
+        if (state is AuthAuthenticated) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Account created successfully!')),
+          );
+          Navigator.pop(context, true);
+        }
+      },
+      builder: (context, state) {
+        final cubit = context.read<AuthCubit>();
+        String? emailError;
+        String? passwordError;
+
+        if (state is AuthValidationError) {
+          emailError = state.errors['email'];
+          passwordError = state.errors['password'];
+        }
+
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Sign Up'),
+          ),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              children: [
+                TextField(
+                  controller: emailCtrl,
+                  decoration: InputDecoration(
+                    labelText: 'Email',
+                    errorText: emailError,
+                    prefixIcon: const Icon(Icons.email_outlined),
+                    border: const OutlineInputBorder(),
+                  ),
+                  keyboardType: TextInputType.emailAddress,
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: passCtrl,
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    labelText: 'Password',
+                    errorText: passwordError,
+                    prefixIcon: const Icon(Icons.lock_outline),
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: confirmCtrl,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Confirm Password',
+                    prefixIcon: Icon(Icons.lock_person_outlined),
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                if (state is AuthLoading)
+                  const CircularProgressIndicator()
+                else
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      final email = emailCtrl.text.trim();
+                      final password = passCtrl.text;
+                      final confirm = confirmCtrl.text;
+
+                      if (password != confirm) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text('Passwords do not match.')),
+                        );
+                        return;
+                      }
+
+                      cubit.register(email, password,context
+                      );
+                    },
+                    icon: const Icon(Icons.person_add_alt),
+                    label: const Text('Create Account'),
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 48),
+                      backgroundColor: Colors.teal,
+                      textStyle: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text(
+                    'Already have an account? Login',
+                    style: TextStyle(fontSize: 14),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

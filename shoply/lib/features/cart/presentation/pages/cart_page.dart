@@ -1,27 +1,49 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shoply/features/cart/presentation/pages/widget/cart_item_tile.dart';
 import '../../../../widgets/bottom_nav_bar.dart';
+import '../../../auth/presentation/cubit/auth_state.dart';
+import '../../../auth/presentation/pages/login_page.dart';
 import '../cubit/cart_cubit.dart';
 import '../cubit/cart_state.dart';
+import '../../../auth/presentation/cubit/auth_cubit.dart';
+import 'widget/cart_item_tile.dart';
 
-class CartPage extends StatefulWidget {
+class CartPage extends StatelessWidget {
   const CartPage({super.key});
 
-  @override
-  State<CartPage> createState() => _CartPageState();
-}
-
-class _CartPageState extends State<CartPage> {
-  @override
-  void initState() {
-    super.initState();
-    // 🔥 Force reload the cart each time the screen opens
-    Future.microtask(() {
-      context.read<CartCubit>().loadCart();
-    });
+  void _requireAuth(BuildContext context, VoidCallback action) {
+    final authState = context.read<AuthCubit>().state;
+    if (authState is! AuthAuthenticated) {
+      showDialog(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: const Text("Login Required"),
+          content: const Text("You must be logged in to modify your cart."),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Cancel"),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LoginPage()),
+                );
+              },
+              child: const Text("Login"),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    action();
   }
+
+  @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
@@ -35,17 +57,12 @@ class _CartPageState extends State<CartPage> {
         ),
         body: BlocBuilder<CartCubit, CartState>(
           builder: (context, state) {
-            // Show loading indicator on first load
-            if (state is CartInitial) {
+            if (state is CartInitial || state is CartLoading) {
               return const Center(child: CircularProgressIndicator());
-            }
-
-            // When items are loaded
-            else if (state is CartLoaded) {
+            } else if (state is CartLoaded) {
               if (state.items.isEmpty) {
                 return const Center(child: Text('Cart is empty'));
               }
-
               return Column(
                 children: [
                   Expanded(
@@ -64,7 +81,7 @@ class _CartPageState extends State<CartPage> {
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black12,
-                          offset: Offset(0, -2),
+                          offset: const Offset(0, -2),
                           blurRadius: 6.r,
                         ),
                       ],
@@ -95,9 +112,10 @@ class _CartPageState extends State<CartPage> {
                           children: [
                             Expanded(
                               child: ElevatedButton.icon(
-                                onPressed: () {
-                                  // TODO: Implement checkout flow
-                                },
+                                onPressed: () => _requireAuth(
+                                  context,
+                                      () => context.read<CartCubit>().clearCart(),
+                                ),
                                 icon: Icon(Icons.payment, size: 18.sp),
                                 label: Text('Checkout',
                                     style: TextStyle(fontSize: 14.sp)),
@@ -114,8 +132,10 @@ class _CartPageState extends State<CartPage> {
                             SizedBox(width: 12.w),
                             Expanded(
                               child: OutlinedButton.icon(
-                                onPressed: () =>
-                                    context.read<CartCubit>().clearCart(),
+                                onPressed: () => _requireAuth(
+                                  context,
+                                      () => context.read<CartCubit>().clearCart(),
+                                ),
                                 icon: Icon(Icons.delete_forever, size: 18.sp),
                                 label: Text('Clear Cart',
                                     style: TextStyle(fontSize: 14.sp)),
@@ -136,9 +156,9 @@ class _CartPageState extends State<CartPage> {
                   ),
                 ],
               );
+            } else if (state is CartError) {
+              return Center(child: Text(state.message));
             }
-
-            // Default fallback
             return const SizedBox.shrink();
           },
         ),

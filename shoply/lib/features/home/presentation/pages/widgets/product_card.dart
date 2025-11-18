@@ -8,6 +8,8 @@ import '../../../../cart/data/models/cart_item.dart';
 import '../../../../cart/presentation/cubit/cart_cubit.dart';
 import '../../../../favorite/data/models/favorite_item.dart';
 import '../../../../favorite/presentaition/cubit/favorite_cubit.dart';
+
+import '../../../../favorite/presentaition/cubit/favorite_state.dart';
 import '../../../data/models/product_model.dart';
 import '../product_detail_page.dart';
 
@@ -18,8 +20,11 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<FavoritesCubit, List<FavoriteItem>>(
-      builder: (context, favorites) {
+    return BlocBuilder<FavoriteCubit, FavoriteState>(
+      builder: (context, state) {
+        List<FavoriteItem> favorites = [];
+        if (state is FavoriteLoaded) favorites = state.items;
+
         final isFav = favorites.any((f) => f.productId == product.id);
 
         return GestureDetector(
@@ -45,75 +50,74 @@ class ProductCard extends StatelessWidget {
                         tag: 'product_${product.id}',
                         child: CachedNetworkImage(
                           fit: BoxFit.cover,
-                          imageUrl: product.thumbnail??"",
-                          imageBuilder: ((context, image){
-                            return  Center(
+                          imageUrl: product.thumbnail ?? "",
+                          imageBuilder: ((context, image) {
+                            return Center(
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(15),
                                 child: Container(
-                                    width: 180.w,
-                                    height: 140.h,
-                                    decoration: BoxDecoration(
-                                      image: DecorationImage(
-                                        image: image,
-                                        fit:  BoxFit.fitHeight,
-                                      ),
-                                    )
+                                  width: 180.w,
+                                  height: 140.h,
+                                  decoration: BoxDecoration(
+                                    image: DecorationImage(
+                                      image: image,
+                                      fit: BoxFit.fitHeight,
+                                    ),
+                                  ),
                                 ),
                               ),
                             );
                           }),
-                          placeholder: (context, image){
-                            return   Container(
+                          placeholder: (context, image) {
+                            return Container(
                               width: 180.w,
                               height: 140.h,
-                              decoration:BoxDecoration(
-                                color:  const Color(0xFFF2F0F3),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF2F0F3),
                                 borderRadius: BorderRadius.circular(15),
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.black.withOpacity(0.1),
-                                    offset: const Offset(
-                                      0.0,
-                                      0.0,
-                                    ),
+                                    offset: const Offset(0.0, 0.0),
                                     blurRadius: 13.0,
                                     spreadRadius: 2.0,
-                                  ), //BoxShadow
+                                  ),
                                   BoxShadow(
                                     color: Colors.white.withOpacity(0.2),
                                     offset: const Offset(0.0, 0.0),
-                                    blurRadius: 0.0,
-                                    spreadRadius: 0.0,
-                                  ), //BoxShadow
+                                  ),
                                 ],
                               ),
-                              child:Center(
+                              child: Center(
                                 child: Container(
-
                                   width: 170.w,
                                   height: 130.h,
-                                  decoration:BoxDecoration(
-                                    color:  const Color(0xFFDFDDDF),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFDFDDDF),
                                     borderRadius: BorderRadius.circular(15),
-
                                   ),
-                                ).animate(onPlay: (controller) => controller.repeat())
-                                    .shimmer(duration: 1200.ms, color:  Theme.of(context).colorScheme.background)
-                                    .animate() // this wraps the previous Animate in another Animate
-                                ,
+                                )
+                                    .animate(onPlay: (c) => c.repeat())
+                                    .shimmer(
+                                  duration: 1200.ms,
+                                  color: Theme.of(context).colorScheme.background,
+                                ),
                               ),
-                            ).animate(onPlay: (controller) => controller.repeat())
-                                .shimmer(duration: 1200.ms, color:  Theme.of(context).colorScheme.background)
-                                .animate() // this wraps the previous Animate in another Animate
-                                ;
+                            )
+                                .animate(onPlay: (c) => c.repeat())
+                                .shimmer(
+                              duration: 1200.ms,
+                              color: Theme.of(context).colorScheme.background,
+                            );
                           },
-                          errorWidget: (context, url, error){
+                          errorWidget: (context, url, error) {
                             return SizedBox(
-
                               width: 180.w,
                               height: 140.h,
-                              child: Image.asset("assets/images/Add to Cart-amico.png",fit: BoxFit.fitHeight,),
+                              child: Image.asset(
+                                "assets/images/Add to Cart-amico.png",
+                                fit: BoxFit.fitHeight,
+                              ),
                             );
                           },
                         ),
@@ -124,13 +128,12 @@ class ProductCard extends StatelessWidget {
                         child: InkWell(
                           borderRadius: BorderRadius.circular(50.r),
                           onTap: () {
-                            context.read<FavoritesCubit>().toggleFavorite(
+                            context.read<FavoriteCubit>().toggleFavorite(
                               FavoriteItem(
-                                productId: product.id??1,
-                                title: product.title??"",
-                                thumbnail: product.thumbnail??"",
-                                price: product.price??0.0,
-                                rating: product.rating??0.0,
+                                productId: product.id ?? 1,
+                                title: product.title ?? "",
+                                thumbnail: product.thumbnail ?? "",
+                                price: product.price ?? 0.0,
                               ),
                             );
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -161,7 +164,7 @@ class ProductCard extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.all(8.w),
                   child: Text(
-                    product.title??"",
+                    product.title ?? "",
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -194,20 +197,21 @@ class ProductCard extends StatelessWidget {
                   child: Row(
                     children: [
                       Icon(
-                       ( product.stock ??0)> 0
+                        (product.stock ?? 0) > 0
                             ? Icons.check_circle
                             : Icons.remove_circle,
-                        color:
-                        ( product.stock ??0) > 0 ? Colors.green : Colors.red,
+                        color: (product.stock ?? 0) > 0
+                            ? Colors.green
+                            : Colors.red,
                         size: 14.sp,
                       ),
                       SizedBox(width: 4.w),
                       Text(
-                        ( product.stock ??0) > 0
+                        (product.stock ?? 0) > 0
                             ? 'In stock (${product.stock})'
                             : 'Out of stock',
                         style: TextStyle(
-                          color: ( product.stock ??0) > 0
+                          color: (product.stock ?? 0) > 0
                               ? Colors.green
                               : Colors.red,
                           fontSize: 12.sp,
@@ -219,15 +223,15 @@ class ProductCard extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                   child: ElevatedButton.icon(
-                    onPressed: ( product.stock ??0) > 0
+                    onPressed: (product.stock ?? 0) > 0
                         ? () {
                       context.read<CartCubit>().addToCart(
                         CartItem(
-                          productId: product.id??1,
-                          title: product.title??"",
-                          price: product.price??0.0,
+                          productId: product.id ?? 1,
+                          title: product.title ?? "",
+                          price: product.price ?? 0.0,
                           quantity: 1,
-                          thumbnail: product.thumbnail??"",
+                          thumbnail: product.thumbnail ?? "",
                         ),
                       );
                       ScaffoldMessenger.of(context).showSnackBar(

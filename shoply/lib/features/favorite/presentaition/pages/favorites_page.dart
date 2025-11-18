@@ -1,120 +1,147 @@
-import 'package:circle_nav_bar/circle_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shoply/features/cart/presentation/pages/cart_page.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../widgets/bottom_nav_bar.dart';
-import '../../../home/presentation/pages/product_page_warpper.dart';
-import '../../data/models/favorite_item.dart';
+import '../../../auth/presentation/cubit/auth_state.dart';
 import '../cubit/favorite_cubit.dart';
-import '../../../../core/utils/responsive.dart';
+import '../cubit/favorite_state.dart';
+import '../../../auth/presentation/cubit/auth_cubit.dart';
 
-class FavoritesPage extends StatefulWidget {
-  const FavoritesPage({super.key});
+class FavoritePage extends StatelessWidget {
+  const FavoritePage({super.key});
 
-  @override
-  State<FavoritesPage> createState() => _FavoritesPageState();
-}
-
-class _FavoritesPageState extends State<FavoritesPage> {
-  @override
-  void initState() {
-    super.initState();
-    context.read<FavoritesCubit>().loadFavorites();
+  void _requireAuth(BuildContext context, VoidCallback action) {
+    final authState = context.read<AuthCubit>().state;
+    if (authState is! AuthAuthenticated) {
+      showDialog(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: const Text("Login Required"),
+          content: const Text("You must log in to manage your favorites."),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Cancel"),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+                Navigator.pushNamed(context, '/login');
+              },
+              child: const Text("Login"),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    action();
   }
 
   @override
   Widget build(BuildContext context) {
-    final width = screenWidth(context);
-    final height = screenHeight(context);
-    final colorScheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return SafeArea(
       child: Scaffold(
-        bottomNavigationBar: const BottomNavBar( currentIndex: 2,),
-
+        bottomNavigationBar: const BottomNavBar(currentIndex: 1),
         appBar: AppBar(
-          title: const Text('Favorites'),
+          title: Text(
+            'Favorites',
+            style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
+          ),
           centerTitle: true,
         ),
-        body: BlocBuilder<FavoritesCubit, List<FavoriteItem>>(
-          builder: (context, list) {
-            if (list.isEmpty) {
-              return const Center(
-                child: Text(
-                  'No favorites yet',
-                  style: TextStyle(fontSize: 16),
-                ),
-              );
-            }
+        body: BlocBuilder<FavoriteCubit, FavoriteState>(
+          builder: (context, state) {
+            if (state is FavoriteInitial || state is FavoriteLoading) {
+              return const Center(child: CircularProgressIndicator());
+            } else if (state is FavoriteLoaded) {
+              if (state.items.isEmpty) {
+                return const Center(child: Text('No favorites yet.'));
+              }
 
-            return Padding(
-              padding: EdgeInsets.symmetric(horizontal: width * 0.04, vertical: height * 0.01),
-              child: ListView.separated(
-                itemCount: list.length,
-                separatorBuilder: (_, __) => SizedBox(height: height * 0.01),
+              return GridView.builder(
+                padding: EdgeInsets.all(12.w),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 12.h,
+                  crossAxisSpacing: 12.w,
+                  childAspectRatio: 0.75,
+                ),
+                itemCount: state.items.length,
                 itemBuilder: (_, i) {
-                  final f = list[i];
-                  return Container(
-                    height: height * 0.12,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      color: Theme.of(context).cardColor,
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Colors.black12,
-                          blurRadius: 4,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        ClipRRect(
-                          borderRadius: const BorderRadius.horizontal(left: Radius.circular(12)),
-                          child: Image.network(
-                            f.thumbnail,
-                            width: width * 0.25,
-                            height: double.infinity,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        SizedBox(width: width * 0.04),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                f.title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: width * 0.045,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                  final item = state.items[i];
+                  return GestureDetector(
+                    onTap: () =>
+                        Navigator.pushNamed(context, '/product', arguments: item),
+                    child: Card(
+                      elevation: 3,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.vertical(
+                                  top: Radius.circular(12.r)),
+                              child: Image.network(
+                                item.thumbnail,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
                               ),
-                              SizedBox(height: height * 0.005),
-                              Text(
-                                '\$${f.price.toStringAsFixed(2)}',
-                                style: TextStyle(
-                                  fontSize: width * 0.04,
-                                  color: Colors.green.shade700,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
-                        IconButton(
-                          icon: Icon(Icons.delete, color: Colors.red, size: width * 0.06),
-                          onPressed: () => context.read<FavoritesCubit>().toggleFavorite(f),
-                        ),
-                      ],
+                          Padding(
+                            padding: EdgeInsets.all(8.w),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w600),
+                                ),
+                                SizedBox(height: 4.h),
+                                Text(
+                                  '\$${item.price.toStringAsFixed(2)}',
+                                  style: TextStyle(
+                                    fontSize: 13.sp,
+                                    color: Colors.teal,
+                                  ),
+                                ),
+                                SizedBox(height: 4.h),
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: IconButton(
+                                    icon: const Icon(
+                                      Icons.favorite,
+                                      color: Colors.redAccent,
+                                    ),
+                                    onPressed: () => _requireAuth(
+                                      context,
+                                          () => context
+                                          .read<FavoriteCubit>()
+                                          .removeFavorite(item.productId),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 },
-              ),
-            );
+              );
+            } else if (state is FavoriteError) {
+              return Center(child: Text(state.message));
+            }
+            return const SizedBox.shrink();
           },
         ),
       ),

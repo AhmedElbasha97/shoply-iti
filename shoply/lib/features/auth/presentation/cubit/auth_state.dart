@@ -1,34 +1,29 @@
+// lib/features/auth/presentation/cubit/auth_state.dart
+import 'package:firebase_auth/firebase_auth.dart';
 
-import 'package:equatable/equatable.dart';
-
-import '../../data/models/user_model.dart';
-
-
-
-
-abstract class AuthState extends Equatable {
-  const AuthState();
-
-  @override
-  List<Object?> get props => [];
-}
+abstract class AuthState {}
 
 class AuthInitial extends AuthState {}
 
 class AuthLoading extends AuthState {}
 
-class AuthSuccess extends AuthState {
-  final UserModel user;
-  const AuthSuccess({required this.user});
+class AuthValidationError extends AuthState {
+  final Map<String, String?> errors;
+  AuthValidationError(this.errors);
+}
+class AuthUnauthenticated extends AuthState {}
+//firebase states(apis)
 
-  @override
-  List<Object?> get props => [user];
+class AuthAuthenticated extends AuthState {
+  final User user;
+  AuthAuthenticated(this.user);
 }
 
-class AuthFailure extends AuthState {
-  final String error;
-  const AuthFailure({required this.error});
 
-  @override
-  List<Object?> get props => [error];
+
+
+
+class AuthError extends AuthState {
+  final String message;
+  AuthError(this.message);
 }

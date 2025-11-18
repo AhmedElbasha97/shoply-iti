@@ -15,21 +15,14 @@ import 'firebase_options.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
-  await Hive.initFlutter();
+
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   // Initialize local storage
   await StorageLocalDataSource.init();
   final storage = StorageLocalDataSource.instance;
 
-  // Register Hive adapters
 
-  Hive.registerAdapter(CartItemAdapter());
-  Hive.registerAdapter(FavoriteItemAdapter());
-
-  // Open Hive boxes
-  await Hive.openBox<CartItem>('cart');
-  await Hive.openBox<FavoriteItem>('favorites');
 
 
   runApp(EasyLocalization(

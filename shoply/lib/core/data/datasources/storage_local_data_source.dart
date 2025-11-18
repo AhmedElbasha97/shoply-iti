@@ -18,6 +18,7 @@ class StorageLocalDataSource {
   static const activeLocaleKey = 'ACTIVE_LOCALE';
   static const onboardingKey = 'ONBOARDING_DONE';
   static const themeModeKey = 'THEME_MODE'; // ✅ Added key for theme
+  static const userIdKey = 'User_id';
 
   Future<void> saveLocaleCode(String code) async {
     await prefsSync.setString(activeLocaleKey, code);
@@ -31,11 +32,15 @@ class StorageLocalDataSource {
 
   Future<void> setActiveLocale(Locale locale) async =>
       prefsSync.setString(activeLocaleKey, locale.languageCode);
+  Future<void> setUserId(String userId ) async =>
+      prefsSync.setString(userIdKey, userId);
 
   // 🚀 Onboarding management
   bool get onboardingCompleted => prefsSync.getBool(onboardingKey) ?? false;
   Future<void> setOnboardingCompleted() async =>
       prefsSync.setBool(onboardingKey, true);
+  bool userSignedIn()  =>
+      prefsSync.containsKey(userIdKey)??true;
 
   // 🌗 Theme management (NEW)
   bool getThemeIsDark() {

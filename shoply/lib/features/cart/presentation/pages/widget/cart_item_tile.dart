@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../../auth/presentation/cubit/auth_cubit.dart';
+import '../../../../auth/presentation/cubit/auth_state.dart';
 import '../../../data/models/cart_item.dart';
 import '../../cubit/cart_cubit.dart';
 
@@ -8,6 +10,34 @@ class CartItemTile extends StatelessWidget {
   final CartItem item;
 
   const CartItemTile({super.key, required this.item});
+
+  void _requireAuth(BuildContext context, VoidCallback action) {
+    final authState = context.read<AuthCubit>().state;
+    if (authState is! AuthAuthenticated) {
+      showDialog(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: const Text("Login Required"),
+          content: const Text("You must be logged in to edit your cart."),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Cancel"),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+                Navigator.pushNamed(context, '/login');
+              },
+              child: const Text("Login"),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    action();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -63,26 +93,43 @@ class CartItemTile extends StatelessWidget {
                     IconButton(
                       icon: Icon(Icons.remove_circle_outline, size: 22.sp),
                       onPressed: () {
-                        final newQty = (item.quantity - 1).clamp(1, 999);
-                        context.read<CartCubit>().updateQuantity(item.productId, newQty);
+                        _requireAuth(context, () {
+                          final newQty = (item.quantity - 1).clamp(1, 999);
+                          context
+                              .read<CartCubit>()
+                              .updateQuantity(item.productId, newQty);
+                        });
                       },
                     ),
                     Text(
                       '${item.quantity}',
-                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w500),
+                      style: TextStyle(
+                          fontSize: 14.sp, fontWeight: FontWeight.w500),
                     ),
                     IconButton(
                       icon: Icon(Icons.add_circle_outline, size: 22.sp),
                       onPressed: () {
-                        context.read<CartCubit>().updateQuantity(item.productId, item.quantity + 1);
+                        _requireAuth(context, () {
+                          context
+                              .read<CartCubit>()
+                              .updateQuantity(item.productId, item.quantity + 1);
+                        });
                       },
                     ),
                   ],
                 ),
                 IconButton(
-                  icon: Icon(Icons.delete_outline, color: Colors.red, size: 20.sp),
-                  onPressed: () => context.read<CartCubit>().removeFromCart(item.productId),
+                  icon: Icon(Icons.delete_outline,
+                      color: Colors.red, size: 20.sp),
                   tooltip: 'Remove',
+                  onPressed: () {
+                    _requireAuth(
+                      context,
+                          () => context
+                          .read<CartCubit>()
+                          .removeFromCart(item.productId),
+                    );
+                  },
                 ),
               ],
             ),

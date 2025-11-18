@@ -16,11 +16,6 @@ void main() async {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   // Initialize Hive for tests
-  await Hive.initFlutter();
-
-  Hive.registerAdapter(CartItemAdapter());
-
-  await Hive.openBox<CartItem>('cart');
 
   // Initialize StorageLocalDataSource for test
   await StorageLocalDataSource.init();

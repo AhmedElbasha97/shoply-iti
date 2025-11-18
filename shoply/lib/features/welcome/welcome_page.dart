@@ -39,7 +39,7 @@ class WelcomeScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const SignInScreen()),
+                  MaterialPageRoute(builder: (_) => const LoginPage()),
                 );
               },
               child: const CustomText('Sign In'),
@@ -53,7 +53,7 @@ class WelcomeScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const SignUpScreen()),
+                  MaterialPageRoute(builder: (_) => const SignUpPage()),
                 );
               },
               child: const CustomText('Sign Up'),

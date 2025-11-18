@@ -66,7 +66,7 @@ final int currentIndex ;
           case 2:
             Navigator.pushReplacement(
               context,
-              MaterialPageRoute(builder: (_) => const FavoritesPage()),
+              MaterialPageRoute(builder: (_) => const FavoritePage()),
             );
             break;
         }

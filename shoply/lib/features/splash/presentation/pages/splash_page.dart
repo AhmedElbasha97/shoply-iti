@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shoply/features/home/presentation/pages/product_page_warpper.dart';
 import 'package:shoply/features/welcome/welcome_page.dart';
 import 'package:shoply/widgets/custom_text.dart';
 import '../../../../core/data/datasources/storage_local_data_source.dart';
@@ -51,8 +52,12 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
 
   void _navigateToNextScreen() {
     final storage = StorageLocalDataSource.instance;
-
-    if (storage.onboardingCompleted) {
+    if(storage.userSignedIn()){
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const ProductsPageWrapper()),
+      );
+    } else if (storage.onboardingCompleted) {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => const WelcomeScreen()),

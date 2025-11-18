@@ -8,6 +8,7 @@ import '../../../../cart/data/models/cart_item.dart';
 import '../../../../cart/presentation/cubit/cart_cubit.dart';
 import '../../../../favorite/data/models/favorite_item.dart';
 import '../../../../favorite/presentaition/cubit/favorite_cubit.dart';
+import '../../../../favorite/presentaition/cubit/favorite_state.dart';
 import '../../../data/models/product_model.dart';
 import '../product_detail_page.dart';
 
@@ -18,10 +19,12 @@ class ProductListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<FavoritesCubit, List<FavoriteItem>>(
-      builder: (context, favorites) {
-        final isFav = favorites.any((f) => f.productId == product.id);
+    return BlocBuilder<FavoriteCubit, FavoriteState>(
+      builder: (context, state) {
+        List<FavoriteItem> favorites = [];
+        if (state is FavoriteLoaded) favorites = state.items;
 
+        final isFav = favorites.any((f) => f.productId == product.id);
         return InkWell(
           onTap: () => Navigator.push(
             context,
@@ -167,13 +170,13 @@ class ProductListItem extends StatelessWidget {
                           size: 22.sp,
                         ),
                         onPressed: () {
-                          context.read<FavoritesCubit>().toggleFavorite(
+                          context.read<FavoriteCubit>().toggleFavorite(
                             FavoriteItem(
                               productId: product.id??1,
                               title: product.title??"",
                               thumbnail: product.thumbnail??"",
                               price: product.price??0.0,
-                              rating: product.rating??0.0,
+
                             ),
                           );
                           ScaffoldMessenger.of(context).showSnackBar(
